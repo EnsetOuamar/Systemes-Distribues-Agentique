@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ebank-postgres
+    environment:
+      POSTGRES_DB: accounts_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: "1234"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ebank-net
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: ebank-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@enset.ma
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8088:80"
+    depends_on:
+      - postgres
+    networks:
+      - ebank-net
+
+  axon-server:
+    image: axoniq/axonserver:latest
+    container_name: ebank-axon-server
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+    volumes:
+      - axon_data:/axonserver/data
+      - axon_events:/axonserver/events
+    networks:
+      - ebank-net
+
+volumes:
+  postgres_data:
+  axon_data:
+  axon_events:
+
+networks:
+  ebank-net:
+    driver: bridge
